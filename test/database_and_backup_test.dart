@@ -113,11 +113,22 @@ void main() {
     final lId = await lawRepo.insert(
       LegalArticle(
         lawName: 'قانون الالتزامات',
-        articleNumber: 'المادة 230',
-        articleText: 'الالتزامات التعاقدية تقوم مقام القانون.',
-        personalNotes: 'قاعدة أساسية',
+        articleNumber: 'ملف PDF',
+        articleText: '',
+        personalNotes: 'نسخة كاملة بصيغة PDF',
         category: 'القانون المدني',
-        tags: const ['التزامات'],
+        tags: const ['التزامات', 'PDF'],
+        attachments: [
+          AttachmentModel(
+            ownerType: 'law',
+            ownerId: 0,
+            fileName: 'obligations_code.pdf',
+            filePath: '/tmp/obligations_code.pdf',
+            fileType: 'pdf',
+            sizeBytes: 4096,
+            createdAt: now,
+          ),
+        ],
         createdAt: now,
         updatedAt: now,
       ),
@@ -125,6 +136,8 @@ void main() {
     final laws = await lawRepo.getAll();
     expect(laws.length, 1);
     expect(laws.first.id, lId);
+    expect(laws.first.attachments.length, 1);
+    expect(laws.first.attachments.first.fileName, 'obligations_code.pdf');
 
     await categoryRepo.insert(
       CustomCategory(name: 'قضايا التأمين', scope: 'case', createdAt: now),

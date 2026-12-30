@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../../../core/services/attachment_service.dart';
 import '../data/law_model.dart';
 import '../data/law_repository.dart';
 
@@ -51,6 +52,9 @@ class LawsProvider extends ChangeNotifier {
   Future<void> deleteLaw(LegalArticle article) async {
     final id = article.id;
     if (id == null) return;
+    for (final att in article.attachments) {
+      await AttachmentService.instance.deleteLocalFile(att.filePath);
+    }
     await _repository.delete(id);
     await loadLaws();
   }
@@ -64,7 +68,8 @@ class LawsProvider extends ChangeNotifier {
           l.articleText.toLowerCase().contains(q) ||
           l.personalNotes.toLowerCase().contains(q) ||
           l.category.toLowerCase().contains(q) ||
-          l.tags.any((t) => t.toLowerCase().contains(q));
+          l.tags.any((t) => t.toLowerCase().contains(q)) ||
+          l.attachments.any((a) => a.fileName.toLowerCase().contains(q));
     }).toList();
   }
 }

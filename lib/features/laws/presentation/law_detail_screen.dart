@@ -3,11 +3,12 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/constants/app_colors.dart';
+import '../../../core/widgets/attachment_picker_section.dart';
 import '../data/law_model.dart';
 import 'law_form_screen.dart';
 import 'laws_provider.dart';
 
-/// Detail view for a single legislation article with copy, edit, and delete actions.
+/// Detail view for a single legislation article or imported PDF law code.
 class LawDetailScreen extends StatelessWidget {
   const LawDetailScreen({super.key, required this.lawId});
 
@@ -20,9 +21,9 @@ class LawDetailScreen extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('حذف المادة القانونية'),
+        title: const Text('حذف القانون'),
         content: Text(
-          'هل أنت متأكد من حذف "${article.articleNumber}" من "${article.lawName}"؟',
+          'هل أنت متأكد من حذف "${article.lawName}" (${article.articleNumber}) وجميع مرفقاته؟',
         ),
         actions: [
           TextButton(
@@ -50,7 +51,7 @@ class LawDetailScreen extends StatelessWidget {
 
     if (article == null) {
       return Scaffold(
-        appBar: AppBar(title: const Text('تفاصيل المادة')),
+        appBar: AppBar(title: const Text('تفاصيل القانون')),
         body: const Center(child: Text('النص القانوني غير موجود.')),
       );
     }
@@ -62,20 +63,21 @@ class LawDetailScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(article.articleNumber),
         actions: [
-          IconButton(
-            tooltip: 'نسخ نص المادة',
-            onPressed: () async {
-              final text =
-                  '${article.lawName} - ${article.articleNumber}\n${article.articleText}';
-              await Clipboard.setData(ClipboardData(text: text));
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('تم نسخ نص المادة')),
-                );
-              }
-            },
-            icon: const Icon(Icons.copy_rounded),
-          ),
+          if (article.articleText.trim().isNotEmpty)
+            IconButton(
+              tooltip: 'نسخ نص المادة',
+              onPressed: () async {
+                final text =
+                    '${article.lawName} - ${article.articleNumber}\n${article.articleText}';
+                await Clipboard.setData(ClipboardData(text: text));
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(content: Text('تم نسخ نص المادة')),
+                  );
+                }
+              },
+              icon: const Icon(Icons.copy_rounded),
+            ),
           IconButton(
             tooltip: 'تعديل',
             onPressed: () => Navigator.push(
@@ -156,22 +158,38 @@ class LawDetailScreen extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 18),
-          Text('نص المادة', style: theme.textTheme.titleMedium),
-          const SizedBox(height: 8),
-          Card(
-            child: Container(
-              decoration: const BoxDecoration(
-                border: Border(right: BorderSide(color: teal, width: 4)),
-                borderRadius: BorderRadius.all(Radius.circular(16)),
-              ),
-              padding: const EdgeInsets.all(16),
-              child: SelectableText(
-                article.articleText,
-                style: theme.textTheme.bodyLarge,
+          if (article.attachments.isNotEmpty) ...[
+            const SizedBox(height: 18),
+            Text(
+              'ملفات PDF والمرفقات (${article.attachments.length})',
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            ...article.attachments.map(
+              (att) => Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: AttachmentTile(attachment: att),
               ),
             ),
-          ),
+          ],
+          if (article.articleText.trim().isNotEmpty) ...[
+            const SizedBox(height: 18),
+            Text('نص المادة', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Card(
+              child: Container(
+                decoration: const BoxDecoration(
+                  border: Border(right: BorderSide(color: teal, width: 4)),
+                  borderRadius: BorderRadius.all(Radius.circular(16)),
+                ),
+                padding: const EdgeInsets.all(16),
+                child: SelectableText(
+                  article.articleText,
+                  style: theme.textTheme.bodyLarge,
+                ),
+              ),
+            ),
+          ],
           if (article.personalNotes.trim().isNotEmpty) ...[
             const SizedBox(height: 18),
             Text('الشرح والملاحظات الشخصية', style: theme.textTheme.titleMedium),

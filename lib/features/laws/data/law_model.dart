@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import '../../../core/database/attachment_model.dart';
+
 /// Legislation / law article entity stored locally in SQLite.
 class LegalArticle {
   final int? id;
@@ -9,6 +11,7 @@ class LegalArticle {
   final String personalNotes;
   final String category;
   final List<String> tags;
+  final List<AttachmentModel> attachments;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -20,6 +23,7 @@ class LegalArticle {
     this.personalNotes = '',
     required this.category,
     this.tags = const [],
+    this.attachments = const [],
     required this.createdAt,
     required this.updatedAt,
   });
@@ -38,7 +42,10 @@ class LegalArticle {
     };
   }
 
-  factory LegalArticle.fromMap(Map<String, dynamic> map) {
+  factory LegalArticle.fromMap(
+    Map<String, dynamic> map, {
+    List<AttachmentModel> attachments = const [],
+  }) {
     List<String> parsedTags = [];
     final rawTags = map['tags'] as String?;
     if (rawTags != null && rawTags.isNotEmpty) {
@@ -58,6 +65,7 @@ class LegalArticle {
       personalNotes: map['personal_notes'] as String? ?? '',
       category: map['category'] as String? ?? '',
       tags: parsedTags,
+      attachments: attachments,
       createdAt: DateTime.tryParse(map['created_at'] as String? ?? '') ??
           DateTime.now(),
       updatedAt: DateTime.tryParse(map['updated_at'] as String? ?? '') ??
@@ -73,6 +81,7 @@ class LegalArticle {
     String? personalNotes,
     String? category,
     List<String>? tags,
+    List<AttachmentModel>? attachments,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -84,6 +93,7 @@ class LegalArticle {
       personalNotes: personalNotes ?? this.personalNotes,
       category: category ?? this.category,
       tags: tags ?? this.tags,
+      attachments: attachments ?? this.attachments,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
